@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   var sandboxLinks = {
-    mainland: null,
-    overseas: null
+    mainland: 'https://buy.stripe.com/test_bJe5kCdE5ffI9HP7lC9Ve01',
+    overseas: 'https://buy.stripe.com/test_5kQfZg6bD3x0dY50Xe9Ve02'
   };
   if (new URLSearchParams(window.location.search).get('checkout') !== 'test') return;
 
