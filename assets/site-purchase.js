@@ -1,22 +1,31 @@
+// Compatibility for older HTML cached before the product preview went live.
+// The new page has no checkout and does not request this file.
 (function () {
   'use strict';
-  var sandboxLinks = {
-    mainland: 'https://buy.stripe.com/test_bJe5kCdE5ffI9HP7lC9Ve01',
-    overseas: 'https://buy.stripe.com/test_5kQfZg6bD3x0dY50Xe9Ve02'
-  };
-  if (new URLSearchParams(window.location.search).get('checkout') !== 'test') return;
-
-  var checkoutAvailable = false;
-  document.querySelectorAll('[data-sandbox-market]').forEach(function (link) {
-    var checkout = sandboxLinks[link.dataset.sandboxMarket];
-    if (!checkout || !/^https:\/\/buy\.stripe\.com\/test_[A-Za-z0-9]+$/.test(checkout)) return;
-    link.href = checkout;
-    link.hidden = false;
-    checkoutAvailable = true;
+  var section = document.getElementById('purchase');
+  if (!section || !section.querySelector('[data-purchase-pending]')) return;
+  section.querySelectorAll('a, [data-purchase-sandbox], [data-i18n="download_pending"]').forEach(function (node) {
+    node.remove();
   });
-
-  if (checkoutAvailable) {
-    document.querySelector('[data-purchase-pending]').hidden = true;
-    document.querySelector('[data-purchase-sandbox]').hidden = false;
+  var preview = section.querySelector('[data-i18n="download_preview"]');
+  if (preview) preview.parentElement.remove();
+  document.querySelectorAll('nav a[href="#purchase"].btn, .hero-cta .btn-primary').forEach(function (link) {
+    link.remove();
+  });
+  var install = document.getElementById('install');
+  if (install) {
+    var next = install.nextElementSibling;
+    if (next && next.querySelector('[data-i18n="t098"]')) next.remove();
+    install.remove();
   }
+  var heading = document.getElementById('purchase-title');
+  var message = section.querySelector('[data-purchase-pending]');
+  function localize() {
+    var copy = (window.FLOAT_SITE_TRANSLATIONS || {})[document.documentElement.lang];
+    if (!copy || !heading) return;
+    heading.textContent = copy.overseas_only ? copy.purchase_title : copy.purchase_nav;
+    message.textContent = copy.purchase_pending;
+  }
+  localize();
+  window.addEventListener('float:languagechange', localize);
 })();

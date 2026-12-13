@@ -21,7 +21,8 @@
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
     document.querySelectorAll('[data-i18n]').forEach(function (element) {
       var key = element.getAttribute('data-i18n');
-      element.textContent = catalogs[language][key] || source[key];
+      var label = catalogs[language][key] || source[key];
+      if (label) element.textContent = label;
     });
     ['aria-label', 'title'].forEach(function (attribute) {
       document.querySelectorAll('[data-i18n-' + attribute + ']').forEach(function (element) {
@@ -43,7 +44,24 @@
     return true;
   }
   window.FloatI18n = {t: translate, setLanguage: function (language) { return apply(language, true); }};
-  var initial = 'zh-Hans';
+  function preferredLanguage() {
+    if (typeof navigator === 'undefined') return 'zh-Hans';
+    var languages = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language];
+    for (var i = 0; i < languages.length; i++) {
+      if (!languages[i]) continue;
+      var parts = languages[i].toLowerCase().split(/[-_]/);
+      var code = parts[0];
+      if (code === 'zh') {
+        if (parts.indexOf('hans') >= 0) return 'zh-Hans';
+        return parts.some(function (p) { return /^(hant|tw|hk|mo)$/.test(p); }) ? 'zh-Hant' : 'zh-Hans';
+      }
+      if (code === 'pt') return 'pt-BR';
+      if (Object.prototype.hasOwnProperty.call(catalogs, code)) return code;
+    }
+    return 'en';
+  }
+  var initial = preferredLanguage();
   try {
     var stored = window.localStorage.getItem('float.siteLanguage');
     if (stored && Object.prototype.hasOwnProperty.call(catalogs, stored)) initial = stored;
